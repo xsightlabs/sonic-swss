@@ -31,6 +31,7 @@
 #define MIRROR_SESSION_DST_PORT             "dst_port"
 #define MIRROR_SESSION_DIRECTION            "direction"
 #define MIRROR_SESSION_TYPE                 "type"
+#define MIRROR_SESSION_TRUNCATE             "truncate"
 
 #define MIRROR_SESSION_DEFAULT_VLAN_PRI 0
 #define MIRROR_SESSION_DEFAULT_VLAN_CFI 0
@@ -39,6 +40,8 @@
 #define MIRROR_SESSION_DSCP_SHIFT       2
 #define MIRROR_SESSION_DSCP_MIN         0
 #define MIRROR_SESSION_DSCP_MAX         63
+#define MIRROR_SESSION_DEFAULT_TRUNCATE_SIZE 256
+
 
 // 15 is a typical value, but if vendor's SAI does not supply the maximum value,
 // allow all 8-bit numbers, effectively cancelling validation by orchagent.
@@ -471,6 +474,10 @@ task_process_status MirrorOrch::createEntry(const string& key, const vector<Fiel
             else if (fvField(i) == MIRROR_SESSION_TYPE)
             {
                 entry.type = fvValue(i);
+            }
+            else if (fvField(i) == MIRROR_SESSION_TRUNCATE)
+            {
+                entry.truncate = fvValue(i);
             }
             else
             {
@@ -1047,6 +1054,13 @@ bool MirrorOrch::activateSession(const string& name, MirrorEntry& session)
 
         attr.id = SAI_MIRROR_SESSION_ATTR_POLICER;
         attr.value.oid = oid;
+        attrs.push_back(attr);
+    }
+
+    if (session.truncate == "true")
+    {
+        attr.id = SAI_MIRROR_SESSION_ATTR_TRUNCATE_SIZE;
+        attr.value.u16 = MIRROR_SESSION_DEFAULT_TRUNCATE_SIZE;
         attrs.push_back(attr);
     }
 

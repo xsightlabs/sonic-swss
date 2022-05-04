@@ -42,6 +42,7 @@ struct MirrorEntry
     string src_port;
     string direction;
     string type;
+    string truncate;
 
     struct
     {

@@ -1126,14 +1126,15 @@ void FdbOrch::flushFDBEntries(sai_object_id_t bridge_port_oid,
 
     if (SAI_STATUS_SUCCESS == rv) {
         for (map<FdbEntry, FdbData>::iterator it = m_entries.begin();
-                it != m_entries.end(); it++)
+                it != m_entries.end();)
         {
+            auto curr = it++;
             if ((bridge_port_oid != SAI_NULL_OBJECT_ID &&
-                    it->second.bridge_port_id == bridge_port_oid) ||
+                    curr->second.bridge_port_id == bridge_port_oid) ||
                     (vlan_oid != SAI_NULL_OBJECT_ID &&
-                    it->first.bv_id == vlan_oid))
+                    curr->first.bv_id == vlan_oid))
             {
-                it->second.is_flush_pending = true;
+                clearFdbEntry(curr->first);
             }
         }
     }

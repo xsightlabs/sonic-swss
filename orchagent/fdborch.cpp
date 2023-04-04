@@ -1128,11 +1128,24 @@ void FdbOrch::flushFDBEntries(sai_object_id_t bridge_port_oid,
         for (map<FdbEntry, FdbData>::iterator it = m_entries.begin();
                 it != m_entries.end();)
         {
+            /* In order to synchronize removing items from m_entries and
+             * m_saiObjectCollection below present direct call of
+             * clearFdbEntry function
+            */
             auto curr = it++;
-            if ((bridge_port_oid != SAI_NULL_OBJECT_ID &&
-                    curr->second.bridge_port_id == bridge_port_oid) ||
-                    (vlan_oid != SAI_NULL_OBJECT_ID &&
-                    curr->first.bv_id == vlan_oid))
+            /* flush by vlan */
+            if (bridge_port_oid == SAI_NULL_OBJECT_ID && curr->first.bv_id == vlan_oid)
+            {
+                clearFdbEntry(curr->first);
+            }
+            /* flush by port */
+            else if (vlan_oid == SAI_NULL_OBJECT_ID && curr->second.bridge_port_id == bridge_port_oid)
+            {
+                clearFdbEntry(curr->first);
+            }
+            /* flush by vlan and port */
+            else if (curr->second.bridge_port_id == bridge_port_oid &&
+                     curr->first.bv_id == vlan_oid)
             {
                 clearFdbEntry(curr->first);
             }

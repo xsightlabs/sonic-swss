@@ -107,7 +107,9 @@ void NeighSync::onMsg(int nlmsg_type, struct nl_object *obj)
     key+= ipStr;
 
     int state = rtnl_neigh_get_state(neigh);
-    if (state == NUD_NOARP)
+    int flags = rtnl_neigh_get_flags(neigh);
+
+    if (state == NUD_NOARP && !(flags & NTF_EXT_LEARNED))
     {
         return;
     }
